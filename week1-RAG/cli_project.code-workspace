@@ -1,0 +1,23 @@
+{
+	"folders": [
+		{
+			"path": "../../../../Agentic AI roadmap/cli_project"
+		},
+		{
+			"path": "../../../../cursorprojects/lab2"
+		},
+		{
+			"path": "../../../../cursorprojects/lab2-mcp"
+		},
+		{
+			"path": "../../../../claudecode-projects/gemini-lab/postmortem-copilot"
+		},
+		{
+			"path": "../../data-ingestion-platform"
+		},
+		{
+			"path": "."
+		}
+	],
+	"settings": {}
+}
