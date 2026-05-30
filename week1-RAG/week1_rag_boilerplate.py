@@ -88,6 +88,47 @@ def chunk_text(text: str, chunk_size: int = 60, overlap: int = 15) -> list[str]:
         start += chunk_size - overlap
     return chunks
 
+def chunk_by_sentences(text: str, max_words: int = 80):
+    words = text.split()
+    chunks = []
+    start = 0
+    word_idx = 0
+    while start < len(words):
+        while(word_idx < max_words and not words[word_idx].endswith(".") and not words[word_idx].endswith("!") and not words[word_idx].endswith("?")):
+            word_idx += 1
+        chunk = " ".join(words[start: word_idx + 1])
+        chunks.append(chunk)
+        start = word_idx + 1
+        word_idx += 1
+    return chunks
+
+def chunk_recursive(text: str, max_chars: int = 400, separators: str = None):
+    chunks = []
+    if ((chunks := chunk_with_separator(text, max_chars, "\n\n")) and len(chunks) > 0 or
+       (chunks := chunk_with_separator(text, max_chars, "\n")) and len(chunks) > 0 or 
+       (chunks := chunk_with_separator(text, max_chars, ".")) and len(chunks) > 0 or 
+       (chunks := chunk_with_separator(text, max_chars, " ")) and len(chunks) > 0):
+       return chunks
+    
+    return chunks
+
+def chunk_with_separator(text: str, max_chars: int, separator: str) -> list[str]:
+    if separator not in text:
+        return []
+    parts = text.split(separator)
+    chunks = []
+    current = ""
+    for part in parts:
+        candidate = current + separator + part if current else part
+        if len(candidate) <= max_chars:
+            current = candidate
+        else:
+            if current:
+                chunks.append(current)
+            current = part
+    if current:
+        chunks.append(current)
+    return chunks
 
 def embed(text: str) -> list[float]:
     response = client.embeddings.create(
@@ -101,7 +142,7 @@ def build_index(docs: list[dict]) -> chromadb.Collection:
     chroma = chromadb.Client()
     collection = chroma.create_collection(name="policies")
     for doc in docs:
-        chunks = chunk_text(doc["text"])
+        chunks = chunk_by_sentences(doc["text"])
         print(f"Indexing {doc['id']}: {len(chunks)} chunk(s)")
         for i, chunk in enumerate(chunks):
             vector = embed(chunk)
